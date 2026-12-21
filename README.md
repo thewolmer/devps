@@ -73,7 +73,12 @@ curl -fsSL https://bun.sh/install | bash
 bunx github:thewolmer/devps
 ```
 
-Downloads and runs the latest version from GitHub. Nothing stays on your PATH.
+Downloads and runs devps from GitHub. Nothing stays on your PATH. bunx keeps the first copy it
+downloads, so to get a newer version later, clear it first:
+
+```sh
+rm -rf /tmp/bunx-*-devps@github* && bunx github:thewolmer/devps
+```
 
 ### 2. Install it as a `devps` command (recommended)
 
@@ -82,8 +87,14 @@ bun add -g github:thewolmer/devps
 devps
 ```
 
-This puts `devps` in `~/.bun/bin`, which the Bun installer already adds to your PATH. Run the same
-command again to update, and `bun remove -g devps` to uninstall.
+This puts `devps` in `~/.bun/bin`, which the Bun installer already adds to your PATH.
+
+```sh
+bun remove -g devps && bun add -g github:thewolmer/devps   # update to the latest version
+bun remove -g devps                                        # uninstall
+```
+
+(Running `bun add -g` or `bun update -g` again keeps the version you first installed, so remove it first.)
 
 > `devps: command not found`? Make sure your shell config (`~/.zshrc`, `~/.bashrc`) has:
 >
@@ -105,7 +116,7 @@ devps
 ```
 
 `devps` now points at your clone, so your edits apply the next time you run it, with no reinstall.
-`git pull` updates it, and `bun unlink` (inside the folder) removes the command.
+`git pull && bun install` updates it, and `bun unlink` (inside the folder) removes the command.
 
 ### 4. From a clone, without installing anything globally
 
