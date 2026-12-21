@@ -58,22 +58,87 @@ children.
   servers and MCP servers are hidden. It only ever lists processes owned by your user.
 - **Live.** Refreshes every 2 seconds, and the cursor stays on its process when the list changes.
 
-## Install
+## Install & run
 
-Requires [Bun](https://bun.sh) and macOS. Linux should work too (it only needs `ps` and `lsof`) but is untested.
+Works on macOS. Linux should work too (it only needs `ps` and `lsof`) but is untested.
+Every option except the standalone binary needs [Bun](https://bun.sh):
+
+```sh
+curl -fsSL https://bun.sh/install | bash
+```
+
+### 1. Try it without installing
+
+```sh
+bunx github:thewolmer/devps
+```
+
+Downloads and runs the latest version from GitHub. Nothing stays on your PATH.
+
+### 2. Install it as a `devps` command (recommended)
+
+```sh
+bun add -g github:thewolmer/devps
+devps
+```
+
+This puts `devps` in `~/.bun/bin`, which the Bun installer already adds to your PATH. Run the same
+command again to update, and `bun remove -g devps` to uninstall.
+
+> `devps: command not found`? Make sure your shell config (`~/.zshrc`, `~/.bashrc`) has:
+>
+> ```sh
+> export BUN_INSTALL="$HOME/.bun"
+> export PATH="$BUN_INSTALL/bin:$PATH"
+> ```
+>
+> then open a new terminal or run `source ~/.zshrc`.
+
+### 3. From a clone, linked (best if you want to hack on it)
 
 ```sh
 git clone https://github.com/thewolmer/devps.git
 cd devps
 bun install
-bun start
+bun link
+devps
 ```
 
-To run it from anywhere as `devps`:
+`devps` now points at your clone, so your edits apply the next time you run it, with no reinstall.
+`git pull` updates it, and `bun unlink` (inside the folder) removes the command.
+
+### 4. From a clone, without installing anything globally
 
 ```sh
-bun link
+git clone https://github.com/thewolmer/devps.git
+cd devps
+bun install
+bun start        # or: bun dev, which restarts on file changes
 ```
+
+### 5. As a standalone binary (no Bun needed to run it)
+
+```sh
+git clone https://github.com/thewolmer/devps.git
+cd devps
+bun install
+bun run build                       # writes dist/devps (about 70 MB, includes the Bun runtime)
+sudo mv dist/devps /usr/local/bin/devps   # or any folder on your PATH (then no sudo)
+devps
+```
+
+The binary is built for the machine you build it on. Copy it to other machines with the same OS and CPU.
+
+### 6. A shell alias
+
+Prefer a shorter word, or don't want a global install? Add one of these to `~/.zshrc` or `~/.bashrc`:
+
+```sh
+alias dp="devps"                                      # shorter name for an installed devps
+alias devps="bun ~/path/to/devps/src/index.tsx"       # run a clone directly, no install
+```
+
+Then `source ~/.zshrc` (or open a new terminal).
 
 ## Keys
 
@@ -118,6 +183,7 @@ Add a line to `PATTERNS` in [`src/procs.ts`](src/procs.ts). Patterns match the c
 ```sh
 bun dev          # run with --watch
 bun typecheck    # tsc --noEmit
+bun run build    # standalone binary in dist/devps
 ```
 
 Built with [OpenTUI](https://github.com/anomalyco/opentui) and React.

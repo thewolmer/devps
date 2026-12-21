@@ -10,7 +10,8 @@
   "scripts": {
     "start": "bun run src/index.tsx",
     "dev": "bun --watch run src/index.tsx",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build": "bun build --compile --minify src/index.tsx --outfile dist/devps"
   },
   "dependencies": {
     "@opentui/core": "^0.9.19",
