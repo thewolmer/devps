@@ -1,32 +1,127 @@
+<div align="center">
+
 # devps
 
-A terminal UI (built with [OpenTUI](https://github.com/anomalyco/opentui)) that lists every dev process you have running (Expo, Metro, Next, Vite, Bun/Node APIs, turbo tasks, Python servers, Postgres/Redis, ...) in one place, and lets you kill them.
+**Every dev server you have running, in one place. Select with space, kill with x.**
+
+A terminal UI for the `localhost:3000 is already in use` moments.
+
+[![CI](https://github.com/thewolmer/devps/actions/workflows/ci.yml/badge.svg)](https://github.com/thewolmer/devps/actions/workflows/ci.yml)
+![Bun](https://img.shields.io/badge/runtime-bun-fbf0df?logo=bun&logoColor=black)
+![OpenTUI](https://img.shields.io/badge/built%20with-OpenTUI-7aa2f7)
+![macOS](https://img.shields.io/badge/platform-macOS-lightgrey)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
+</div>
 
 ```
+ devps  11 running · 9 ports  · 2 selected                                            updated 1s ago
+ ───────────────────────────────────────────────────────────────────────────────────────────────────
+       PID    KIND             PROJECT              PORTS        CPU    MEM     UP  COMMAND
+   [ ] 41210  turbo            acme                 5 tasks     6.9%   951M    2h  turbo dev
+   [ ] 41226  ├─ next          apps/web             3000        0.4%   143M    2h  next dev
+ ▌ [x] 41231  ├─ expo          apps/mobile          8081        0.2%   112M    2h  expo start -c
+   [x] 41229  ├─ bun           apps/api             8000        3.1%   235M    2h  bun --watch src/index.ts
+   [ ] 41240  ├─ drizzle       packages/db          4983        0.0%    57M    2h  drizzle-kit studio
+   [ ] 41244  └─ email         packages/email       3003        0.0%    96M    2h  email dev --port 3003
+   [ ] 52117  vite             side-project         5173        0.1%    88M   14m  vite
+   [ ] 52398  uvicorn          ml-service           8001        1.2%    64M    9m  uvicorn main:app --reload
+   [ ] 60012  postgres         ~                    5432        0.0%    41M    3d  postgres -D /opt/homebrew/var/postgresql@16
+ ╭─ expo · pid 41231 ──────────────────────────────────────────────────────────────────────────────╮
+ │ node ~/code/acme/node_modules/.bin/expo start -c                                                │
+ │ cwd   ~/code/acme/apps/mobile                                                                   │
+ │ urls  http://localhost:8081                                                                     │
+ │ kill  3 processes from pid 41219: 41219 41225 41231                                             │
+ ╰─────────────────────────────────────────────────────────────────────────────────────────────────╯
+ Kill 2 items (8 processes)? y yes  n no
+```
+
+## Why
+
+Running a monorepo, an Expo app, a couple of APIs and a database means a pile of terminals, orphaned
+servers that never shut down, and ports that stay taken. `devps` finds all of them, shows which
+project each one belongs to and which ports it holds, and kills them cleanly, including all their
+children.
+
+## Features
+
+- **Finds your dev stuff.** Expo, Metro, Next, Vite, Remix, Astro, Nuxt, SvelteKit, Storybook, Bun / Node / Deno
+  servers, nodemon, tsx, Django, Flask, FastAPI/uvicorn, Rails, Go, Postgres, Redis, MySQL, Mongo, ngrok and
+  more, plus anything listening on a port from inside a project folder.
+- **Understands wrappers.** `pnpm run dev → sh -c → node next dev → next-server` is one row, not four.
+- **Understands orchestrators.** turbo, concurrently, nx, run-p and Procfile runners show their tasks as a tree,
+  so you can stop one Expo app without taking down the whole monorepo, or kill everything at once.
+- **Kills cleanly.** SIGTERM to the whole process tree, then SIGKILL anything still alive after 3 seconds.
+  `X` skips straight to SIGKILL.
+- **Shows the useful stuff.** Project folder, listening ports, CPU, memory, uptime and the full command.
+- **Leaves the rest alone.** System processes, GUI apps, coding agents (Claude Code, Codex, OpenCode...), language
+  servers and MCP servers are hidden. It only ever lists processes owned by your user.
+- **Live.** Refreshes every 2 seconds, and the cursor stays on its process when the list changes.
+
+## Install
+
+Requires [Bun](https://bun.sh) and macOS. Linux should work too (it only needs `ps` and `lsof`) but is untested.
+
+```sh
+git clone https://github.com/thewolmer/devps.git
+cd devps
 bun install
-bun start            # or: bun link, then run `devps` from anywhere
+bun start
+```
+
+To run it from anywhere as `devps`:
+
+```sh
+bun link
 ```
 
 ## Keys
 
-| key | action |
+| Key | Action |
 | --- | --- |
-| `↑` `↓` / `j` `k` | move |
-| `space` | select / unselect (moves down) |
-| `a` | select all visible (again to clear) |
-| `x` / `d` / `delete` | kill selected (or the row under the cursor) — SIGTERM, then SIGKILL after 3s |
-| `X` | force kill (SIGKILL right away) |
-| `o` | open `http://localhost:<port>` in the browser |
-| `/` | filter by name, folder, port or pid (`esc` clears) |
-| `r` | refresh now (auto every 2s) |
-| `q` / `ctrl+c` | quit |
+| `↑` `↓` / `j` `k` | Move |
+| `space` | Select / unselect, then move down |
+| `a` | Select all visible rows (press again to clear) |
+| `x` / `d` / `delete` | Kill selected rows, or the row under the cursor |
+| `X` | Force kill (SIGKILL immediately) |
+| `o` | Open `http://localhost:<port>` in your browser |
+| `/` | Filter by kind, folder, port, pid or command |
+| `esc` | Clear filter, then selection |
+| `r` | Refresh now |
+| `g` / `G` | Jump to top / bottom |
+| `q` / `ctrl+c` | Quit |
 
-## How it decides what to show
+Every kill asks for confirmation and tells you how many processes it is about to stop.
 
-- Reads `ps` (your user only) and `lsof` (listening TCP ports, working directories).
-- Shows known dev tools (see `PATTERNS` in `src/procs.ts`), any node/bun/deno process, and anything listening on a port from inside a project folder.
-- Hides system/GUI app processes, coding agents (claude, codex, opencode...), language servers, MCP servers and devps itself.
-- Wrapper chains like `pnpm run dev → sh -c → node next dev → next-server` become one row. Killing a row kills the whole chain and everything under it.
-- Orchestrators (turbo, concurrently, nx...) show their tasks as a tree, so you can kill one task or the whole thing.
+## How it works
 
-To recognise a new tool, add a line to `PATTERNS` in `src/procs.ts`.
+1. `ps` lists your processes with CPU, memory, uptime and arguments. `lsof` adds listening TCP ports and
+   working directories.
+2. Commands are cleaned up: `node /path/node_modules/.bin/vite --port 5173` becomes `vite --port 5173`, and
+   `sh -c` wrappers are unwrapped.
+3. Each process is classified as a known dev tool, an orchestrator, a database, a generic JS runtime, a wrapper
+   (npm, pnpm, yarn, `sh -c`) or something to ignore.
+4. Process trees are collapsed so each row is one thing you would think of as "a server". Killing a row kills
+   the top of its chain and everything below it.
+
+### Teach it a new tool
+
+Add a line to `PATTERNS` in [`src/procs.ts`](src/procs.ts). Patterns match the cleaned-up command:
+
+```ts
+["my-tool", /^my-tool\s+dev/],               // a server
+["my-runner", /^my-runner\b/, "orchestrator"], // shows its children as a tree
+```
+
+## Development
+
+```sh
+bun dev          # run with --watch
+bun typecheck    # tsc --noEmit
+```
+
+Built with [OpenTUI](https://github.com/anomalyco/opentui) and React.
+
+## License
+
+[MIT](LICENSE)

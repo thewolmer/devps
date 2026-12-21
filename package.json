@@ -1,7 +1,7 @@
 {
   "name": "devps",
   "version": "0.1.0",
-  "description": "TUI to see and kill your running dev processes",
+  "description": "A terminal UI that shows every dev server you have running (Expo, Next, Vite, Bun, turbo tasks, Python, Postgres...) and lets you kill them.",
   "type": "module",
   "private": true,
   "bin": {
@@ -21,5 +21,32 @@
     "@types/bun": "^1.5.0",
     "@types/react": "^19.3.4",
     "typescript": "^7.1.2"
-  }
+  },
+  "keywords": [
+    "tui",
+    "terminal",
+    "dev-server",
+    "process-manager",
+    "kill-port",
+    "opentui",
+    "expo",
+    "nextjs",
+    "vite",
+    "bun"
+  ],
+  "license": "MIT",
+  "author": "Wolmer",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/thewolmer/devps.git"
+  },
+  "homepage": "https://github.com/thewolmer/devps#readme",
+  "bugs": "https://github.com/thewolmer/devps/issues",
+  "engines": {
+    "bun": ">=1.2"
+  },
+  "os": [
+    "darwin",
+    "linux"
+  ]
 }

@@ -305,7 +305,7 @@ export function App() {
         if (!current) return
         const port = treePorts(current)[0]
         if (!port) return flash("No listening port for this one", theme.dim)
-        Bun.spawn(["open", `http://localhost:${port}`], { stdout: "ignore", stderr: "ignore" })
+        Bun.spawn([process.platform === "darwin" ? "open" : "xdg-open", `http://localhost:${port}`], { stdout: "ignore", stderr: "ignore" })
         return flash(`Opened http://localhost:${port}`, theme.port)
       }
       case "x":
